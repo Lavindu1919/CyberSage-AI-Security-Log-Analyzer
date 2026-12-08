@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
 
 const app = express();
 
@@ -24,11 +25,15 @@ const apiLimiter = rateLimit({
 app.use('/api', apiLimiter);
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'CyberSage backend is running!',
+  const databaseConnected = mongoose.connection.readyState === 1;
+
+  res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    message: databaseConnected
+      ? 'CyberSage backend and database are running!'
+      : 'Database connection unavailable',
     service: 'CyberSage API',
-    status: 'healthy',
+    database: databaseConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString()
   });
 });
