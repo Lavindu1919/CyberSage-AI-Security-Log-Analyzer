@@ -1,0 +1,4 @@
+source,hostname,level,eventType,message,sourceIp
+Linux Server,server-01,critical,failed_login,Multiple failed login attempts,192.168.1.50
+Windows Server,server-02,warning,access_denied,Unauthorized access detected,192.168.1.20
+Firewall,firewall-01,error,connection_failure,Connection failure detected,10.0.0.15

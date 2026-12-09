@@ -1,9 +1,10 @@
-
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
+import logRoutes from './routes/logRoutes.js';
+import multer from 'multer';
 
 const app = express();
 
@@ -24,6 +25,10 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 
+// Log management API
+app.use('/api/logs', logRoutes);
+
+// Database health check
 app.get('/api/health', (req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
 
@@ -37,5 +42,28 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    const message = error.code === 'LIMIT_FILE_SIZE'
+      ? 'File is too large. Maximum size is 5 MB.'
+      : 'File upload limit exceeded.';
+
+    return res.status(400).json({
+      success: false,
+      message
+    });
+  }
+
+  if (error) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || 'File upload failed.'
+    });
+  }
+
+  next();
+});
+
 
 export default app;
