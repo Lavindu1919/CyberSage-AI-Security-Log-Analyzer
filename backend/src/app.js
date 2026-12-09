@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import logRoutes from './routes/logRoutes.js';
 import multer from 'multer';
+import analysisRoutes from './routes/analysisRoutes.js';
 
 const app = express();
 
@@ -25,8 +26,10 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 
+
 // Log management API
 app.use('/api/logs', logRoutes);
+app.use('/api/analysis', analysisRoutes);
 
 // Database health check
 app.get('/api/health', (req, res) => {
